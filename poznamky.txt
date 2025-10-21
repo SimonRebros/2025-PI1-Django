@@ -54,3 +54,125 @@
 
 def index(request):
     return render(request, 'kalkulacka/index.html')
+9.TEMPLATE
+
+9.1 
+-Vytvorit v priecinku aplikacie preičinok templates/názov_aplikácie
+v tomto priecinku vytvorit html subor(napr. index.html)
+9.2 upraviť views tak aby používal template
+
+from django.shortcuts import render
+
+def index(request):
+    sucet = 10+5
+    apar="cislo a je parne"
+    return render(request, 'kalkulacka/index.html',{"sucet":sucet,"apar":apar})
+
+
+
+10.css, obrázky
+-Vytvorit v priecinku aplikacie preičinok static/názov_aplikácie
+-v tomto priecinku vytvorit css(naprikal kalkulacka.css)
+-do tohto pirecinku nakopirovat obrazky
+-do template(index.html) doplnit:
+    -uplne na zaciatok doplnit{% load static %}
+    -do hlavicky odkaz na style
+    <head>
+    <link rel= "stylesheet" href="{% static 'kalkulacka/kalkulacka.css' %}">
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="">
+    <link rel= "stylesheet" href="{% static 'cisla/cisla.css' %}">
+    <title>Document</title>
+</head>
+<body>
+    <form method="post">
+        {% csrf_token %}
+        <label for="cislo1">A</label>
+        <input type="number" name="cislo1" id="cislo1">
+        <label for="cislo2">B</label>
+        <input type="number" name="cislo2" id="cislo2">
+        <input type="submit" id="submit" value="OK">
+
+    </form>
+<h2>vysledok: {{vysledok}}</h2>
+    <h2>vysledok: {{apar}}</h2>
+    <h2>vysledok: {{bpar}}</h2>
+
+    <h2>vysledok: {{vysledok_prvocislo}}</h2>
+    <h2>vysledok: {{vysledok_prvocislob}}</h2>
+</body>
+</html>
+from django.shortcuts import render
+a=0
+b=0
+
+
+def index(request):
+
+    apar = ""
+    bpar = ""
+    vysledok_prvocislo=""
+    vysledok_prvocislob=""
+
+
+    if request.method == "GET":
+            vysledok = 0
+    if request.method == "POST":
+        a = int((request.POST["cislo1"]))
+        b = int((request.POST["cislo2"]))
+
+        if a>b:
+             vysledok="cislo a je vacsie"
+        elif b>a:
+             vysledok ="cislo b je vacsie"
+        else:
+             vysledok ="cisla su rovnake"
+
+
+        if a%2 == 0:
+            apar = "cislo A je parne"
+
+        else:
+            apar = "cislo A je neparne"
+
+        if b%2 == 0:
+            bpar = "cislo B je parne"
+
+        else:
+            bpar = "cislo B je neparne"
+
+        if a <= 1:
+            prvocislo = False
+        else:
+            prvocislo = True
+            for i in range(2, a):
+                if a % i == 0:
+                    prvocislo = False
+                    break
+
+        if prvocislo:
+            vysledok_prvocislo = "cislo a je prvočíslo"
+        else:
+            vysledok_prvocislo = "cislo a nie je prvočíslo"
+
+
+        if b <= 1:
+            prvocislob = False
+        else:
+            prvocislob = True
+            for i in range(2, b):
+                if b % i == 0:
+                    prvocislob = False
+                    break
+
+        if prvocislob:
+            vysledok_prvocislob = "cislo b je prvočíslo"
+        else:
+            vysledok_prvocislob = "cislo b nie je prvočíslo"
+
+    return render(request, 'cisla/index.html', {"vysledok": vysledok,"apar": apar,"bpar": bpar,"vysledok_prvocislo":vysledok_prvocislo,"vysledok_prvocislob":vysledok_prvocislob})
